@@ -16,6 +16,7 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
   const [selected, setSelected] = useState("");
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<"quality" | "performance">("quality");
+  const [draft, resetDraft] = useState(0);
   const [evaluation, setEvaluation] = useState<RunSpec>();
   const [benchmark, setBenchmark] = useState<BenchmarkSpec>();
   const run = runs.find(value => value.id === selected) ?? runs[0];
@@ -35,8 +36,8 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
         <button aria-pressed={kind === "quality"} onClick={() => setKind("quality")}><FlaskConical size={15} />{t.quality}</button>
         <button aria-pressed={kind === "performance"} onClick={() => setKind("performance")}><Gauge size={15} />{t.performance}</button>
       </div>
-      <div hidden={kind !== "quality"}><EvaluationForm initial={evaluation} {...props} /></div>
-      <div hidden={kind !== "performance"}><BenchmarkForm initial={benchmark} {...props} /></div>
+      <div hidden={kind !== "quality"}><EvaluationForm key={draft} initial={evaluation} {...props} /></div>
+      <div hidden={kind !== "performance"}><BenchmarkForm key={draft} initial={benchmark} {...props} /></div>
     </>}
     {empty && <Empty title={t.emptyRuns}>
       <p>{t.startHere}</p>
@@ -60,9 +61,9 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
         {canLoad && <button className="button history__more" onClick={loadMore}>{t.showMore}</button>}
       </aside>
       {run.kind === "benchmark" ? <BenchmarkView key={run.id} run={run} history={runs} duplicate={spec => {
-        setBenchmark(spec); setKind("performance"); setEditing(true);
+        setBenchmark(spec); setKind("performance"); resetDraft(value => value + 1); setEditing(true);
       }} refresh={refresh} t={t} /> : <RunView key={run.id} run={run} history={runs} duplicate={spec => {
-        setEvaluation(spec); setKind("quality"); setEditing(true);
+        setEvaluation(spec); setKind("quality"); resetDraft(value => value + 1); setEditing(true);
       }} refresh={refresh} t={t} />}
     </div>}
   </>;

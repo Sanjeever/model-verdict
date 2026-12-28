@@ -10,6 +10,8 @@
 
 ### Added
 
+- Connect to remote HTTP model servers with an API key after confirming plain-text transmission for that connection.
+
 - Desktop workspace with English and Simplified Chinese and system, light, and dark appearance modes.
 - OpenAI-compatible model connections with operating system credential storage and on-demand connection probes.
 - Tray access keeps active work running when the window is hidden, and native JSON export saves summary metrics without raw responses or credentials.

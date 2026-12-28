@@ -18,7 +18,7 @@ Run the executable in `bin/`. On Windows, `pnpm build:windows` produces the GUI 
 
 ## Run an evaluation
 
-1. Save an OpenAI-compatible model connection. The application accepts a base URL or a full Chat Completions URL. An optional test sends a small request.
+1. Save an OpenAI-compatible model connection using an HTTP or HTTPS base URL or a full Chat Completions URL. An optional test sends a small request. Remote HTTP requires confirmation before saving a key. Use a trusted network because HTTP sends the key, prompts and responses in plain text.
 2. Import a JSONL or CSV dataset, or download the [GSM8K test split from OpenAI](https://github.com/openai/grade-school-math). The GSM8K preset uses Model Verdict's own zero-shot prompt and numeric scoring protocol.
 3. Start a quality experiment. The default cap is five records per subset. Select a compatible baseline in the result view to inspect changed samples.
 

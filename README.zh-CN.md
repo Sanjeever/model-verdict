@@ -18,7 +18,7 @@ pnpm verify
 
 ## 运行评测
 
-1. 保存 OpenAI 兼容模型连接，可填基础 URL 或完整的 Chat Completions URL。试连会发送一条小请求。
+1. 保存 OpenAI 兼容模型连接，可填 HTTP 或 HTTPS 基础 URL 或完整的 Chat Completions URL。试连会发送一条小请求。远程 HTTP 连接保存密钥前需要确认。HTTP 会明文传输密钥、提示词和回答，请在可信网络中使用。
 2. 导入 JSONL 或 CSV，或下载 [OpenAI 发布的 GSM8K 测试集](https://github.com/openai/grade-school-math)。GSM8K 预设使用本项目的零样本提示词与数字评分协议。
 3. 创建质量实验，默认每个子集抽取前 5 条。运行后可在结果页选择口径一致的基线，检查发生变化的样本。
 

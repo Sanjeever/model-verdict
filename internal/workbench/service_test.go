@@ -9,7 +9,38 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/zalando/go-keyring"
 )
+
+func TestRemoteHTTPKeyRequiresExplicitConsent(t *testing.T) {
+	keyring.MockInit()
+	service, err := New(filepath.Join(t.TempDir(), "workbench.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer service.ServiceShutdown()
+	const endpoint = "http://inference.example:8000"
+	secret := newID()
+	if _, err := service.SaveConnection("remote", endpoint, "model", secret, false); err == nil || err.Error() != "credential_requires_https" {
+		t.Fatalf("expected HTTP confirmation, got %v", err)
+	}
+	saved, err := service.SaveConnection("remote", endpoint, "model", secret, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records, err := service.Connections()
+	if err != nil || len(records) != 1 || !records[0].HasKey || records[0].Endpoint != endpoint+"/v1/chat/completions" {
+		t.Fatalf("unexpected saved HTTP connection: %v", err)
+	}
+	_, conn, err := service.connection(saved.ID)
+	if err != nil || conn.Key != secret {
+		t.Fatal("could not retrieve the credential")
+	}
+	if _, err := service.SaveConnection("invalid", endpoint+"?key=invalid", "model", secret, true); err == nil {
+		t.Fatal("consent bypassed endpoint validation")
+	}
+}
 
 func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 	endpoint := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -65,7 +96,7 @@ func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 	}
 	run := func(model string) Run {
 		t.Helper()
-		conn, err := service.SaveConnection(model, endpoint.URL, model, "")
+		conn, err := service.SaveConnection(model, endpoint.URL, model, "", false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -119,7 +150,7 @@ func TestCancellationReleasesRunSlot(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer service.ServiceShutdown()
-	connection, err := service.SaveConnection("test", server.URL, "test", "")
+	connection, err := service.SaveConnection("test", server.URL, "test", "", false)
 	if err != nil {
 		t.Fatal(err)
 	}

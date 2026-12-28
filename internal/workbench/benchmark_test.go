@@ -25,7 +25,7 @@ func TestBenchmarkExcludesWarmupAndSeparatesStageResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer service.ServiceShutdown()
-	conn, err := service.SaveConnection("test", server.URL, "test", "")
+	conn, err := service.SaveConnection("test", server.URL, "test", "", false)
 	if err != nil {
 		t.Fatal(err)
 	}

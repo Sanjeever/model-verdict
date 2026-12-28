@@ -9,6 +9,10 @@ export function Connections({ values, changed, t }: {
   values: Connection[]; changed: () => void; t: Labels;
 }) {
   const [editing, setEditing] = useState(false);
+  const [endpoint, setEndpoint] = useState("");
+  const [hasKey, setHasKey] = useState(false);
+  const remoteHTTP = /^http:\/\//i.test(endpoint) &&
+    !/^http:\/\/(localhost|127(?:\.\d{1,3}){3}|\[::1\])(?=[:/]|$)/i.test(endpoint);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [probe, setProbe] = useState<{ id: string; text: string } | null>(null);
@@ -21,7 +25,9 @@ export function Connections({ values, changed, t }: {
     setError(null);
     setBusy(true);
     try {
-      await Workbench.SaveConnection(value("name"), value("endpoint"), value("model"), value("key"));
+      await Workbench.SaveConnection(value("name"), value("endpoint"), value("model"), value("key"), data.has("allowHTTPKey"));
+      setEndpoint("");
+      setHasKey(false);
       setEditing(false);
       changed();
     } catch (error) {
@@ -56,11 +62,18 @@ export function Connections({ values, changed, t }: {
       <div className="form-grid">
         <label>{t.name}<input name="name" required maxLength={160} autoComplete="off" /></label>
         <label>{t.model}<input name="model" required autoComplete="off" /></label>
-        <label>{t.endpoint}<input name="endpoint" type="url" required placeholder="http://127.0.0.1:11434/v1" autoComplete="off" /></label>
-        <label>{t.key}<input name="key" type="password" placeholder={t.optional} autoComplete="new-password" /></label>
+        <label>{t.endpoint}<input name="endpoint" type="url" required placeholder="http://127.0.0.1:11434/v1" autoComplete="off"
+          onChange={event => setEndpoint(event.target.value.trim())} /></label>
+        <label>{t.key}<input name="key" type="password" placeholder={t.optional} autoComplete="new-password"
+          onChange={event => setHasKey(Boolean(event.target.value.trim()))} /></label>
       </div>
+      {remoteHTTP && (hasKey
+        ? <label className="check-label" key={endpoint}><input type="checkbox" name="allowHTTPKey" required />{t.allowHTTPKey}</label>
+        : <p className="subtle">{t.httpWarning}</p>)}
       <div className="actions">
-        {values.length > 0 && <button type="button" className="button" onClick={() => setEditing(false)}>{t.cancel}</button>}
+        {values.length > 0 && <button type="button" className="button" onClick={() => {
+          setEndpoint(""); setHasKey(false); setEditing(false);
+        }}>{t.cancel}</button>}
         <button className="button button--primary" type="submit" disabled={!isDesktop || busy}>{t.save}</button>
       </div>
     </form>}

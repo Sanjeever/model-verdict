@@ -63,8 +63,8 @@ export function Runs(offset: number, limit: number): $CancellablePromise<$models
     return $Call.ByID(3419556982, offset, limit);
 }
 
-export function SaveConnection(name: string, endpoint: string, model: string, key: string): $CancellablePromise<$models.Connection> {
-    return $Call.ByID(2222914173, name, endpoint, model, key);
+export function SaveConnection(name: string, endpoint: string, model: string, key: string, allowHTTPKey: boolean): $CancellablePromise<$models.Connection> {
+    return $Call.ByID(2222914173, name, endpoint, model, key, allowHTTPKey);
 }
 
 export function StageResults(id: string, level: number, offset: number, limit: number): $CancellablePromise<$models.Result[] | null> {

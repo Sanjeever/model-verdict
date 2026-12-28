@@ -112,14 +112,14 @@ func (c *Client) Close() {
 	c.transport.CloseIdleConnections()
 }
 
-func Endpoint(raw string, authenticated bool) (string, error) {
+func Endpoint(raw string, requireRemoteTLS bool) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || u == nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" ||
 		u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Opaque != "" {
 		return "", errors.New("invalid_endpoint")
 	}
 	host := u.Hostname()
-	if authenticated && u.Scheme == "http" && !strings.EqualFold(host, "localhost") && !net.ParseIP(host).IsLoopback() {
+	if requireRemoteTLS && u.Scheme == "http" && !strings.EqualFold(host, "localhost") && !net.ParseIP(host).IsLoopback() {
 		return "", errors.New("credential_requires_https")
 	}
 	path := strings.TrimRight(u.Path, "/")

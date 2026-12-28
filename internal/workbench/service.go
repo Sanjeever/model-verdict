@@ -64,12 +64,12 @@ func newID() string {
 	return hex.EncodeToString(bytes[:])
 }
 
-func (s *Service) SaveConnection(name, endpoint, model, key string) (Connection, error) {
+func (s *Service) SaveConnection(name, endpoint, model, key string, allowHTTPKey bool) (Connection, error) {
 	name, model, key = strings.TrimSpace(name), strings.TrimSpace(model), strings.TrimSpace(key)
 	if name == "" || model == "" || len(name) > 160 || len(model) > 512 || len(key) > 8192 {
 		return Connection{}, errors.New("invalid_connection")
 	}
-	resolved, err := chat.Endpoint(endpoint, key != "")
+	resolved, err := chat.Endpoint(endpoint, key != "" && !allowHTTPKey)
 	if err != nil {
 		return Connection{}, err
 	}

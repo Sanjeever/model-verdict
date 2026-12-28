@@ -1,27 +1,38 @@
 import { useEffect, useState } from "react";
-import { ChartNoAxesCombined, Database, FlaskConical, Minus, Plug, Settings, Square, X } from "lucide-react";
+import { Boxes, Database, Layers, Minus, Monitor, Moon, Settings2, Square, Sun, X } from "lucide-react";
 import { Window } from "@wailsio/runtime";
 import { Desktop, Workbench, type Connection, type Dataset, type Run } from "./bridge";
 import { ErrorNotice } from "./components";
 import { Experiments } from "./Experiments";
 import { Connections, Datasets } from "./Library";
 import { labels, type Labels } from "./i18n";
-import { isDesktop, usePreferences, type Language, type Preference } from "./preferences";
+import { isDesktop, usePreferences, type Preference } from "./preferences";
 
 type View = "experiments" | "datasets" | "connections" | "settings";
 
 const navigation = [
-  { id: "experiments", Icon: FlaskConical },
+  { id: "experiments", Icon: Layers },
+  { id: "connections", Icon: Boxes },
   { id: "datasets", Icon: Database },
-  { id: "connections", Icon: Plug },
-  { id: "settings", Icon: Settings },
+  { id: "settings", Icon: Settings2 },
 ] satisfies Array<{ id: View; Icon: typeof Database }>;
 
-function TitleBar({ t }: { t: Labels }) {
+function Appearance({ t, theme, setTheme }: {
+  t: Labels; theme: Preference; setTheme: (value: Preference) => void;
+}) {
+  return <div className="appearance" role="group" aria-label={t.appearance}>
+    {([["system", Monitor], ["light", Sun], ["dark", Moon]] as const).map(([id, Icon]) =>
+      <button key={id} aria-pressed={theme === id} title={t[id]} aria-label={t[id]}
+        onClick={() => setTheme(id)}><Icon size={15} /></button>)}
+  </div>;
+}
+
+function TitleBar({ t, preferences }: { t: Labels; preferences: ReturnType<typeof usePreferences> }) {
   const mac = navigator.userAgent.includes("Macintosh");
   return <header className={`titlebar${mac && isDesktop ? " titlebar--mac" : ""}`}>
-    <div className="brand"><span className="brand-mark"><ChartNoAxesCombined size={17} /></span> Model Verdict</div>
-    <span className="titlebar__workspace">{t.workspace}</span>
+    <div className="brand"><img src="./icon.png" width="28" height="28" alt="" />Model Verdict</div>
+    <span className="titlebar__workspace">{isDesktop ? t.local : t.previewLabel}</span>
+    <Appearance t={t} {...preferences} />
     {isDesktop && !mac && <div className="window-controls">
       <button title={t.minimize} aria-label={t.minimize} onClick={() => void Window.Minimise()}><Minus size={15} /></button>
       <button title={t.maximize} aria-label={t.maximize} onClick={() => void Window.ToggleMaximise()}><Square size={11} /></button>
@@ -82,33 +93,27 @@ export function App() {
   }, [historySize, version]);
 
   return <div className="app">
-    <TitleBar t={t} />
+    <TitleBar t={t} preferences={preferences} />
+    <nav className="navigation" aria-label={t.workspace}>
+      {navigation.map(({ id, Icon }) => <button key={id} title={t[id]} aria-label={t[id]}
+        aria-current={id === view ? "page" : undefined} onClick={() => setView(id)}>
+        <Icon size={16} /><span>{t[id]}</span>
+      </button>)}
+    </nav>
     <div className="layout">
-      <aside className="sidebar">
-        <nav aria-label={t.workspace}>
-          {navigation.map(({ id, Icon }) => <button key={id} title={t[id]} aria-label={t[id]}
-            aria-current={id === view ? "page" : undefined} onClick={() => setView(id)}>
-            <Icon size={17} /><span>{t[id]}</span>
-          </button>)}
-        </nav>
-        <div className="sidebar__footer"><span className="dot" />{t.local}</div>
-      </aside>
       <main className="workspace">
-        {!isDesktop && <p className="note">{t.preview}</p>}
         <ErrorNotice error={error} t={t} />
         {!loaded && <p className="note" role="status">{t.loading}</p>}
         {view === "settings" && <>
           <div className="page-heading"><h1>{t.settings}</h1></div>
           <div className="settings panel">
-            <label>{t.appearance}<select value={preferences.theme} onChange={event => {
-              const theme = event.target.value;
-              if (theme === "system" || theme === "light" || theme === "dark") preferences.setTheme(theme satisfies Preference);
-            }}>
-              <option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option>
-            </select></label>
+            <div><span>{t.appearance}</span><div className="segmented" role="group" aria-label={t.appearance}>
+              {(["system", "light", "dark"] as const).map(theme => <button key={theme}
+                aria-pressed={preferences.theme === theme} onClick={() => preferences.setTheme(theme)}>{t[theme]}</button>)}
+            </div></div>
             <label>{t.language}<select value={preferences.language} onChange={event => {
               const value = event.target.value;
-              if (value === "system" || value === "en" || value === "zh-CN") preferences.setLanguage(value satisfies Language);
+              if (value === "system" || value === "en" || value === "zh-CN") preferences.setLanguage(value);
             }}>
               <option value="system">{t.system}</option><option value="en">English</option><option value="zh-CN">简体中文</option>
             </select></label>
@@ -119,6 +124,7 @@ export function App() {
         <div hidden={view !== "experiments"}><Experiments runs={runs} connections={connections} datasets={datasets} refresh={refresh}
           t={t} canLoad={runs.length === historySize} loadMore={() => setHistorySize(value => value + 40)}
           showDatasets={() => setView("datasets")} showConnections={() => setView("connections")} /></div>
+        {!isDesktop && <p className="preview"><Monitor size={14} />{t.preview}</p>}
       </main>
     </div>
   </div>;

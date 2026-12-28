@@ -59,7 +59,7 @@ func main() {
 			InvisibleTitleBarHeight: 48,
 			TitleBar:                application.MacTitleBarHiddenInset,
 		},
-		BackgroundColour: application.NewRGB(246, 247, 244),
+		BackgroundColour: application.NewRGB(250, 250, 250),
 		URL:              "/",
 	})
 	desktop := &Desktop{app: app, window: window, workspace: workspace, tray: app.SystemTray.New()}

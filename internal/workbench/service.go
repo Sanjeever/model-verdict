@@ -42,8 +42,12 @@ func New(path string) (*Service, error) {
 	return &Service{db: db, client: chat.New()}, nil
 }
 
-func (s *Service) Shutdown() {
+func (s *Service) ServiceShutdown() error {
 	s.mu.Lock()
+	if s.closed {
+		s.mu.Unlock()
+		return nil
+	}
 	s.closed = true
 	if s.cancel != nil {
 		s.cancel()
@@ -51,9 +55,7 @@ func (s *Service) Shutdown() {
 	s.mu.Unlock()
 	s.workers.Wait()
 	s.client.Close()
-	if err := s.db.Close(); err != nil {
-		log.Print("close workspace database: ", err)
-	}
+	return s.db.Close()
 }
 
 func newID() string {

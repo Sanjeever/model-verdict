@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChartNoAxesCombined, Database, FlaskConical, Minus, Plug, Settings, Square, X } from "lucide-react";
 import { Window } from "@wailsio/runtime";
+import { Workbench, type Connection, type Dataset, type Run } from "./bridge";
+import { ErrorNotice } from "./components";
+import { Experiments } from "./Experiments";
+import { Connections, Datasets } from "./Library";
 import { labels, type Labels } from "./i18n";
 import { isDesktop, usePreferences, type Language, type Preference } from "./preferences";
 
@@ -28,30 +32,89 @@ function TitleBar({ t }: { t: Labels }) {
 
 export function App() {
   const [view, setView] = useState<View>("experiments");
+  const [runs, setRuns] = useState<Run[]>([]);
+  const [connections, setConnections] = useState<Connection[]>([]);
+  const [datasets, setDatasets] = useState<Dataset[]>([]);
+  const [version, update] = useState(0);
+  const [error, setError] = useState<unknown>(null);
+  const [loaded, setLoaded] = useState(!isDesktop);
+  const [historySize, setHistorySize] = useState(40);
   const preferences = usePreferences();
   const t = labels(preferences.locale);
-  const empty = { experiments: t.emptyRuns, datasets: t.emptyDatasets, connections: t.emptyConnections };
+  const refresh = () => update(value => value + 1);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    let active = true;
+    void Promise.all([Workbench.Connections(), Workbench.Datasets()]).then(([connections, datasets]) => {
+      if (!active) return;
+      setConnections(connections ?? []);
+      setDatasets(datasets ?? []);
+      setError(null);
+    }).catch(error => { if (active) setError(error); });
+    return () => { active = false; };
+  }, [version]);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    let active = true;
+    let timer: number | undefined;
+    async function refreshRuns() {
+      try {
+        const size = 40;
+        const pages = await Promise.all(Array.from({ length: historySize / size }, (_, i) => Workbench.Runs(i * size, size)));
+        if (!active) return;
+        const values = pages.flatMap(page => page ?? []);
+        setRuns(values);
+        if (values.some(value => value.state === "running")) timer = window.setTimeout(() => void refreshRuns(), 800);
+      } catch (error) {
+        if (active) setError(error);
+      } finally {
+        if (active) setLoaded(true);
+      }
+    }
+    void refreshRuns();
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [historySize, version]);
+
   return <div className="app">
     <TitleBar t={t} />
     <div className="layout">
       <aside className="sidebar">
         <nav aria-label={t.workspace}>
-          {navigation.map(({ id, Icon }) => <button key={id} title={t[id]} aria-current={id === view ? "page" : undefined} onClick={() => setView(id)}>
+          {navigation.map(({ id, Icon }) => <button key={id} title={t[id]} aria-label={t[id]}
+            aria-current={id === view ? "page" : undefined} onClick={() => setView(id)}>
             <Icon size={17} /><span>{t[id]}</span>
           </button>)}
         </nav>
         <div className="sidebar__footer"><span className="dot" />{t.local}</div>
       </aside>
       <main className="workspace">
-        <div className="page-heading"><h1>{t[view]}</h1></div>
-        {view === "settings" ? <div className="settings panel">
-          <label>{t.appearance}<select value={preferences.theme} onChange={(event) => preferences.setTheme(event.target.value as Preference)}>
-            <option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option>
-          </select></label>
-          <label>{t.language}<select value={preferences.language} onChange={(event) => preferences.setLanguage(event.target.value as Language)}>
-            <option value="system">{t.system}</option><option value="en">English</option><option value="zh-CN">简体中文</option>
-          </select></label>
-        </div> : <div className="empty"><h2>{empty[view]}</h2>{view === "experiments" && <p>{t.startHere}</p>}</div>}
+        {!isDesktop && <p className="note">{t.preview}</p>}
+        <ErrorNotice error={error} t={t} />
+        {!loaded && <p className="note" role="status">{t.loading}</p>}
+        {view === "settings" && <>
+          <div className="page-heading"><h1>{t.settings}</h1></div>
+          <div className="settings panel">
+            <label>{t.appearance}<select value={preferences.theme} onChange={event => {
+              const theme = event.target.value;
+              if (theme === "system" || theme === "light" || theme === "dark") preferences.setTheme(theme satisfies Preference);
+            }}>
+              <option value="system">{t.system}</option><option value="light">{t.light}</option><option value="dark">{t.dark}</option>
+            </select></label>
+            <label>{t.language}<select value={preferences.language} onChange={event => {
+              const value = event.target.value;
+              if (value === "system" || value === "en" || value === "zh-CN") preferences.setLanguage(value satisfies Language);
+            }}>
+              <option value="system">{t.system}</option><option value="en">English</option><option value="zh-CN">简体中文</option>
+            </select></label>
+          </div>
+        </>}
+        <div hidden={view !== "connections"}><Connections values={connections} changed={refresh} t={t} /></div>
+        <div hidden={view !== "datasets"}><Datasets values={datasets} changed={refresh} t={t} /></div>
+        <div hidden={view !== "experiments"}><Experiments runs={runs} connections={connections} datasets={datasets} refresh={refresh}
+          t={t} canLoad={runs.length === historySize} loadMore={() => setHistorySize(value => value + 40)}
+          showDatasets={() => setView("datasets")} showConnections={() => setView("connections")} /></div>
       </main>
     </div>
   </div>;

@@ -14,4 +14,25 @@ pnpm build
 pnpm verify
 ```
 
-运行 `bin/` 中的可执行文件。运行 `pnpm dev` 可以在浏览器预览前端，桌面构建提供原生接口。
+运行 `bin/` 中的可执行文件。运行 `pnpm dev` 可以在浏览器预览前端，桌面构建提供原生接口。通过 `MODEL_VERDICT_DATA_DIR` 可指定其他工作区目录。
+
+## 运行评测
+
+1. 保存 OpenAI 兼容模型连接，可填基础 URL 或完整的 Chat Completions URL。试连会发送一条小请求。
+2. 导入 JSONL 或 CSV，或下载 [OpenAI 发布的 GSM8K 测试集](https://github.com/openai/grade-school-math)。GSM8K 预设使用本项目的零样本提示词与数字评分协议。
+3. 创建质量实验，默认每个子集抽取前 5 条。运行后可在结果页选择口径一致的基线，检查发生变化的样本。
+
+本地 JSONL 必须提供 `input` 和 `expected`，还可以提供 `id`、`subset`、`scorer` 和 `choices`。评分规则支持 `exact`、`numeric` 和 `choice`。数字答案可以单独返回，也可放在末尾的 `####` 标记后。选择题使用 A–Z 表示按顺序排列的选项。CSV 支持 `question` 和 `answer` 作为字段别名，选项使用 A、B 等列。
+
+```jsonl
+{"id":"math-1","input":"14 除以 4 等于多少？","expected":"3.5","scorer":"numeric","subset":"math"}
+```
+
+模型服务接收实际生成的提示词，参考答案用于本地评分。运行元数据和原始回答保存在 SQLite 中，API 密钥保存在操作系统凭据库。
+
+## 更新桌面绑定
+
+```sh
+pnpm --dir frontend build
+go run github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0 generate bindings -ts -i -noevents -d frontend/src/bindings
+```

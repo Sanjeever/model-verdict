@@ -45,7 +45,7 @@ func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 	}
 	defer func() {
 		if service != nil {
-			service.Shutdown()
+			service.ServiceShutdown()
 		}
 	}()
 	const inputs = `{"id":"arithmetic","input":"2+2","expected":"4","scorer":"numeric","subset":"math"}
@@ -76,13 +76,13 @@ func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 	if err != nil || compare.Comparable != 2 || compare.Regressions != 1 || len(compare.Pairs) != 1 || compare.Pairs[0].SampleID != "arithmetic" {
 		t.Fatalf("unexpected comparison: %+v, %v", compare, err)
 	}
-	service.Shutdown()
+	service.ServiceShutdown()
 	service = nil
 	reopened, err := New(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer reopened.Shutdown()
+	defer reopened.ServiceShutdown()
 	result, err := reopened.Result(candidate.ID, 0)
 	if err != nil || result.Output != "8" || result.Outcome != "incorrect" || result.Expected != "4" {
 		t.Fatalf("unexpected restored result: %+v, %v", result, err)

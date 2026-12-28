@@ -14,4 +14,25 @@ pnpm build
 pnpm verify
 ```
 
-Run the executable in `bin/`. Use `pnpm dev` to preview the frontend in a browser. The native bridge is available in the desktop build.
+Run the executable in `bin/`. Use `pnpm dev` to preview the frontend in a browser. The native bridge is available in the desktop build. Set `MODEL_VERDICT_DATA_DIR` to give an instance a different workspace directory.
+
+## Run an evaluation
+
+1. Save an OpenAI-compatible model connection. The application accepts a base URL or a full Chat Completions URL. An optional test sends a small request.
+2. Import a JSONL or CSV dataset, or download the [GSM8K test split from OpenAI](https://github.com/openai/grade-school-math). The GSM8K preset uses Model Verdict's own zero-shot prompt and numeric scoring protocol.
+3. Start a quality experiment. The default cap is five records per subset. Select a compatible baseline in the result view to inspect changed samples.
+
+Local JSONL records use `input` and `expected`. Optional fields are `id`, `subset`, `scorer`, and `choices`. The scoring rules are `exact`, `numeric`, and `choice`. Numeric answers can be returned on their own or after a final `####` marker. Choice answers reference ordered options using letters A–Z. CSV accepts `question` and `answer` as aliases and uses columns A, B, and so on for options.
+
+```jsonl
+{"id":"math-1","input":"What is 14 divided by 4?","expected":"3.5","scorer":"numeric","subset":"math"}
+```
+
+A model receives the effective input prompt. References are used locally for scoring. The workspace stores run metadata and raw responses in SQLite. API keys go to the operating system credential store.
+
+## Update desktop bindings
+
+```sh
+pnpm --dir frontend build
+go run github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0 generate bindings -ts -i -noevents -d frontend/src/bindings
+```

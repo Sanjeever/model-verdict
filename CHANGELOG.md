@@ -7,6 +7,7 @@
 ### Changed
 
 - Switch views from the top navigation and choose system, light or dark appearance directly in the title bar.
+- Start a quality evaluation or a performance benchmark from the empty workspace. Add missing resources without discarding a draft.
 
 ### Fixed
 

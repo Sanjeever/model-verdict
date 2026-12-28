@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { Play } from "lucide-react";
 import { Workbench, type Connection, type Dataset, type Run, type RunSpec } from "./bridge";
-import { ErrorNotice } from "./components";
+import { DatasetField, ErrorNotice, ModelField } from "./components";
 import type { Labels } from "./i18n";
 import { isDesktop } from "./preferences";
 
-export function EvaluationForm({ connections, datasets, initial, started, close, blocked, t }: {
+export function EvaluationForm({ connections, datasets, initial, started, close, blocked, t, showConnections, showDatasets }: {
+  showConnections: () => void; showDatasets: () => void;
   connections: Connection[]; datasets: Dataset[]; initial?: RunSpec; started: (run: Run) => void;
   close: () => void; blocked: boolean; t: Labels;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [datasetID, setDatasetID] = useState(initial?.dataset_id ?? datasets[0]?.id ?? "");
+  const [selected, setDatasetID] = useState(initial?.dataset_id ?? datasets[0]?.id);
+  const datasetID = selected ?? datasets[0]?.id ?? "";
   const [limit, setLimit] = useState(initial?.limit ?? 5);
   const dataset = datasets.find(value => value.id === datasetID);
   const count = dataset ? Object.values(dataset.subsets ?? {})
@@ -37,18 +39,11 @@ export function EvaluationForm({ connections, datasets, initial, started, close,
   }
 
   return <form className="panel edit-panel" onSubmit={submit}>
-    <h2>{t.quality}</h2>
     <ErrorNotice error={error} t={t} />
     <div className="form-grid">
       <label>{t.runName}<input name="name" required maxLength={160} defaultValue={initial?.name} autoFocus /></label>
-      <label>{t.connection}<select name="connection" defaultValue={initial?.connection_id ?? connections[0]?.id ?? ""} required>
-        <option value="" disabled>{t.select}</option>
-        {connections.map(value => <option key={value.id} value={value.id}>{value.name} · {value.model}</option>)}
-      </select></label>
-      <label>{t.dataset}<select value={datasetID} onChange={event => setDatasetID(event.target.value)} required>
-        <option value="" disabled>{t.select}</option>
-        {datasets.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}
-      </select></label>
+      <ModelField connections={connections} initial={initial?.connection_id} showConnections={showConnections} t={t} />
+      <DatasetField datasets={datasets} selected={datasetID} select={setDatasetID} showDatasets={showDatasets} t={t} />
       <label>{t.sampleLimit}<input type="number" min={0} max={20000} value={limit} onChange={event => setLimit(event.target.valueAsNumber || 0)} required /><small>{t.allSamples}</small></label>
     </div>
     <details className="advanced" open={initial ? true : undefined}>

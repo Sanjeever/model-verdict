@@ -1,11 +1,33 @@
 import { useState, type ReactNode } from "react";
-import { AlertCircle, Download } from "lucide-react";
-import { Desktop } from "./bridge";
+import { AlertCircle, Download, Plus } from "lucide-react";
+import { Desktop, type Connection, type Dataset } from "./bridge";
 import { message, status, type Labels } from "./i18n";
 
 export function ErrorNotice({ error, t }: { error: unknown; t: Labels }) {
   if (error === null || error === undefined) return null;
   return <div className="error" role="alert"><AlertCircle size={16} /><span>{message(error, t)}</span></div>;
+}
+
+export function ModelField({ connections, initial, showConnections, t }: {
+  connections: Connection[]; initial?: string; showConnections: () => void; t: Labels;
+}) {
+  return <label>{t.connection}{connections.length
+    ? <select name="connection" defaultValue={initial ?? connections[0].id} required>
+      {connections.map(value => <option key={value.id} value={value.id}>{value.name} · {value.model}</option>)}
+    </select>
+    : <button className="button" type="button" onClick={showConnections}><Plus size={15} />{t.addConnection}</button>}
+  </label>;
+}
+
+export function DatasetField({ datasets, selected, select, showDatasets, t }: {
+  datasets: Dataset[]; selected: string; select: (id: string) => void; showDatasets: () => void; t: Labels;
+}) {
+  return <label>{t.dataset}{datasets.length
+    ? <select name="dataset" value={selected} onChange={event => select(event.target.value)} required>
+      {datasets.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}
+    </select>
+    : <button className="button" type="button" onClick={showDatasets}><Plus size={15} />{t.importDataset}</button>}
+  </label>;
 }
 
 export function ExportButton({ id, t }: { id: string; t: Labels }) {

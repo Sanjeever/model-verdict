@@ -122,16 +122,20 @@ input[type="checkbox"] { width: 15px; height: 15px; margin: 0; flex-shrink: 0; }
 .note, .error { border: 1px solid var(--line); padding: 9px 12px; border-radius: 7px; margin: 0 0 14px; color: var(--muted); background: var(--surface); font-size: 13px; }
 .error { color: var(--danger); display: flex; gap: 8px; align-items: center; }
 .error svg { flex-shrink: 0; }
-.edit-panel { display: grid; gap: 16px; padding: 18px 20px; margin-bottom: 20px; }
+.edit-panel { display: grid; gap: 20px; padding: 24px; margin-bottom: 20px; }
 .edit-panel > .actions { justify-content: flex-end; }
-.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.form-grid label { display: grid; align-content: start; gap: 6px; min-width: 0; color: var(--muted); font-size: 13px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.form-grid label, .input-label { display: grid; align-content: start; gap: 8px; min-width: 0; font-weight: 500; }
+.form-grid label small { font-weight: 400; }
+.form-grid .button { border-style: dashed; background: var(--canvas); }
 .form-grid input, .form-grid select { width: 100%; min-height: 36px; min-width: 0; }
 .form-grid input[type="file"] { padding: 5px; }
-.advanced { border-top: 1px solid var(--line); padding-top: 11px; }
-.advanced summary { cursor: pointer; color: var(--muted); }
-.advanced .form-grid { padding-top: 15px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.form-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.advanced { border-top: 1px solid var(--line); padding-top: 18px; }
+.advanced summary { cursor: pointer; font-weight: 500; }
+.advanced .form-grid { padding-top: 15px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.advanced .check-label { margin-top: 16px; }
+.form-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 16px 24px; margin: 0 -24px -24px; background: var(--canvas); border-radius: 0 0 10px 10px; }
+.form-footer strong { color: var(--text); font-weight: 500; }
 .data-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; gap: 12px; }
 .data-row + .data-row { border-top: 1px solid var(--line); }
 .data-copy { display: grid; gap: 4px; min-width: 0; }
@@ -209,10 +213,22 @@ td small { display: block; overflow-wrap: anywhere; }
   .metric:nth-child(n+3) { border-top: 1px solid var(--line); }
   .data-row, .page-heading { align-items: flex-start; flex-direction: column; }
 }
-.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 3px; margin-bottom: 11px; gap: 3px; }
-.segmented button { display: flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 5px; padding: 5px 10px; color: var(--muted); }
-.segmented button[aria-pressed="true"] { background: var(--selected); color: var(--text); }
-.input-label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+.segmented { display: inline-flex; border: 1px solid var(--line); background: var(--selected); border-radius: 8px; padding: 3px; margin-bottom: 20px; gap: 3px; }
+.segmented button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; border-radius: 5px; padding: 7px 12px; font-weight: 500; color: var(--muted); }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px #0001, 0 0 0 1px #00000008; }
+.composer { max-width: 960px; }
+.composer .edit-panel, .composer .form-grid { gap: 16px 20px; }
+@media (min-width: 860px) {
+  .form-grid--benchmark { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .form-grid--benchmark > label { grid-column: span 2; }
+  .form-grid--benchmark > label:nth-child(-n+2) { grid-column: span 3; }
+  .form-grid--benchmark > label:nth-child(6) { grid-column: 1 / -1; }
+}
+@media (max-width: 500px) {
+  .segmented button { font-size: 12px; padding-inline: 7px; }
+  .composer .segmented svg { display: none; }
+}
 .input-label textarea { resize: vertical; line-height: 1.5; }
 .check-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
 .check-label input { accent-color: var(--accent); }

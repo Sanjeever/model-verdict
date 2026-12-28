@@ -128,10 +128,10 @@ export function RunView({ run, history, duplicate, refresh, t }: {
           <thead><tr><th>{t.sample}</th><th>{baseline ? t.baseline : t.result}</th><th>{baseline ? t.candidate : t.elapsed}</th></tr></thead>
           <tbody>
             {baseline ? compare?.pairs?.map(pair => <tr key={pair.index} data-selected={index === pair.index}>
-              <td><button className="cell-button" onClick={() => selectIndex(pair.index)}>{pair.sample_id}</button><small>{pair.subset}</small></td>
+              <td><button className="cell-button" onClick={() => { if (index !== pair.index) selectIndex(pair.index); }}>{pair.sample_id}</button><small>{pair.subset}</small></td>
               <td><Status value={pair.baseline} t={t} /></td><td><Status value={pair.candidate} t={t} /></td>
             </tr>) : rows.map(row => <tr key={row.index} data-selected={index === row.index}>
-              <td><button className="cell-button" onClick={() => selectIndex(row.index)}>{row.sample_id ?? row.index + 1}</button><small>{row.subset}</small></td>
+              <td><button className="cell-button" onClick={() => { if (index !== row.index) selectIndex(row.index); }}>{row.sample_id ?? row.index + 1}</button><small>{row.subset}</small></td>
               <td><Status value={row.outcome} t={t} /></td><td className="mono">{millis(row.latency_ms, t)}</td>
             </tr>)}
             {(baseline ? compare?.pairs?.length === 0 : rows.length === 0) &&

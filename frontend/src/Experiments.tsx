@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Plus, FlaskConical, ArrowRight } from "lucide-react";
-import { type Run, type Connection, type Dataset, type RunSpec } from "./bridge";
+import { Plus, FlaskConical, Gauge, ArrowRight } from "lucide-react";
+import { type BenchmarkSpec, type Run, type Connection, type Dataset, type RunSpec } from "./bridge";
 import { Empty, Status } from "./components";
+import { BenchmarkForm } from "./BenchmarkForm";
+import { BenchmarkView } from "./BenchmarkView";
 import { EvaluationForm } from "./EvaluationForm";
 import { isDesktop } from "./preferences";
 import { RunView } from "./RunView";
@@ -13,19 +15,29 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
 }) {
   const [selected, setSelected] = useState("");
   const [editing, setEditing] = useState(false);
-  const [initial, setInitial] = useState<RunSpec>();
+  const [kind, setKind] = useState<"quality" | "performance">("quality");
+  const [evaluation, setEvaluation] = useState<RunSpec>();
+  const [benchmark, setBenchmark] = useState<BenchmarkSpec>();
   const run = runs.find(value => value.id === selected) ?? runs[0];
   const blocked = runs.some(value => value.state === "running");
   const empty = !run && !editing;
 
+  function started(value: Run) { setSelected(value.id); setEditing(false); refresh(); }
+  const props = { connections, datasets, close: () => setEditing(false), started, blocked, t };
   return <>
     <div className="page-heading"><h1>{t.experiments}</h1>
       <button className="button button--primary" disabled={!isDesktop || editing} onClick={() => {
-        setInitial(undefined); setEditing(true);
+        setEvaluation(undefined); setBenchmark(undefined); setEditing(true);
       }}><Plus size={16} />{t.newRun}</button>
     </div>
-    {editing && <EvaluationForm connections={connections} datasets={datasets} initial={initial} close={() => setEditing(false)}
-      started={value => { setSelected(value.id); setEditing(false); refresh(); }} blocked={blocked} t={t} />}
+    {editing && <>
+      <div className="segmented" aria-label={t.workload}>
+        <button aria-pressed={kind === "quality"} onClick={() => setKind("quality")}><FlaskConical size={15} />{t.quality}</button>
+        <button aria-pressed={kind === "performance"} onClick={() => setKind("performance")}><Gauge size={15} />{t.performance}</button>
+      </div>
+      <div hidden={kind !== "quality"}><EvaluationForm initial={evaluation} {...props} /></div>
+      <div hidden={kind !== "performance"}><BenchmarkForm initial={benchmark} {...props} /></div>
+    </>}
     {empty && <Empty title={t.emptyRuns}>
       <p>{t.startHere}</p>
       {isDesktop && (connections.length === 0 || datasets.length === 0) && <div className="actions">
@@ -39,16 +51,19 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
         <ul>
           {runs.map(value => <li key={value.id}>
             <button aria-current={value.id === run.id} onClick={() => setSelected(value.id)}>
-              <FlaskConical size={15} /><span><strong>{value.name}</strong><small>{value.connection.model}</small></span>
+              {value.kind === "benchmark" ? <Gauge size={15} /> : <FlaskConical size={15} />}
+              <span><strong>{value.name}</strong><small>{value.connection.model}</small></span>
               <Status value={value.state} t={t} />
             </button>
           </li>)}
         </ul>
         {canLoad && <button className="button history__more" onClick={loadMore}>{t.showMore}</button>}
       </aside>
-      <RunView key={run.id} run={run} history={runs} duplicate={spec => {
-        setInitial(spec); setEditing(true);
-      }} refresh={refresh} t={t} />
+      {run.kind === "benchmark" ? <BenchmarkView key={run.id} run={run} history={runs} duplicate={spec => {
+        setBenchmark(spec); setKind("performance"); setEditing(true);
+      }} refresh={refresh} t={t} /> : <RunView key={run.id} run={run} history={runs} duplicate={spec => {
+        setEvaluation(spec); setKind("quality"); setEditing(true);
+      }} refresh={refresh} t={t} />}
     </div>}
   </>;
 }

@@ -60,6 +60,14 @@ export function SaveConnection(name: string, endpoint: string, model: string, ke
     return $Call.ByID(2222914173, name, endpoint, model, key);
 }
 
+export function StageResults(id: string, level: number, offset: number, limit: number): $CancellablePromise<$models.Result[] | null> {
+    return $Call.ByID(601091144, id, level, offset, limit);
+}
+
+export function StartBenchmark(spec: $models.BenchmarkSpec): $CancellablePromise<$models.Run> {
+    return $Call.ByID(4166283207, spec);
+}
+
 export function StartEvaluation(spec: $models.RunSpec): $CancellablePromise<$models.Run> {
     return $Call.ByID(1181697898, spec);
 }

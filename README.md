@@ -30,6 +30,12 @@ Local JSONL records use `input` and `expected`. Optional fields are `id`, `subse
 
 A model receives the effective input prompt. References are used locally for scoring. The workspace stores run metadata and raw responses in SQLite. API keys go to the operating system credential store.
 
+## Benchmark a model endpoint
+
+Create a performance experiment, select a fixed prompt or dataset replay, and enter increasing concurrency levels. Each level has a separate warm-up and measurement budget. Choose a level in the report to inspect its requests, or select a compatible baseline to overlay its curves.
+
+Latency percentiles use successful requests. First text is the first visible content delta in the SSE response. Output tokens per second is available when the endpoint reports usage for all successful requests in a stage.
+
 ## Update desktop bindings
 
 ```sh

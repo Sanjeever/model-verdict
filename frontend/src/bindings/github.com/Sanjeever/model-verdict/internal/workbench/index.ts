@@ -7,11 +7,13 @@ export {
 };
 
 export type {
+    BenchmarkSpec,
     Comparison,
     Connection,
     Dataset,
     Pair,
     Result,
     Run,
-    RunSpec
+    RunSpec,
+    Stage
 } from "./models.js";

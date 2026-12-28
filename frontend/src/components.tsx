@@ -54,10 +54,6 @@ export function Status({ value, t }: { value: string; t: Labels }) {
   return <span className="status" data-value={value}><span />{status(value, t)}</span>;
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="empty"><h2>{title}</h2>{children}</div>;
-}
-
 export function Metric({ label, children }: { label: string; children: ReactNode }) {
   return <div className="metric"><span>{label}</span><strong>{children}</strong></div>;
 }

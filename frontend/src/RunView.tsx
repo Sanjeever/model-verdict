@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy, Square, X } from "lucide-react";
 import { Workbench, type Comparison, type Result, type Run, type RunSpec } from "./bridge";
-import { Empty, ErrorNotice, ExportButton, Metric, Pager, Status, millis } from "./components";
+import { ErrorNotice, ExportButton, Metric, Pager, Status, millis } from "./components";
 import type { Labels } from "./i18n";
 
 const pageSize = 30;
@@ -96,17 +96,18 @@ export function RunView({ run, history, duplicate, refresh, t }: {
     {run.state === "running" && <progress aria-label={t.finished} max={run.planned} value={run.finished} />}
     <div className="panel metric-strip">
       <Metric label={t.score}>{run.scored ? `${(100 * run.correct / run.scored).toFixed(1)}%` : t.none}</Metric>
-      <Metric label={t.scored}>{run.correct}<small> / {run.scored}</small></Metric>
+      <Metric label={t.correctScored}>{run.correct}<small> / {run.scored}</small></Metric>
       <Metric label={t.finished}>{run.finished}<small> / {run.planned}</small></Metric>
       <Metric label={t.errors}>{run.errors}</Metric>
     </div>
     <div className="run-toolbar">
-      <label>{t.baseline}<select value={baseline} onChange={event => {
+      <h3>{t.samples}</h3>
+      {baselines.length > 0 && <label>{t.baseline}<select value={baseline} onChange={event => {
         setBaseline(event.target.value); setComparison(null); setOffset(0); selectIndex(null);
       }}>
         <option value="">{t.select}</option>
         {baselines.map(value => <option key={value.id} value={value.id}>{value.name} · {value.connection.model} · {new Date(value.started_at).toLocaleString()}</option>)}
-      </select></label>
+      </select></label>}
       {baseline && <label className="checkbox"><input type="checkbox" checked={changedOnly} onChange={event => {
         setChangedOnly(event.target.checked); setComparison(null); setOffset(0); selectIndex(null);
       }} />{t.different}</label>}
@@ -139,27 +140,39 @@ export function RunView({ run, history, duplicate, refresh, t }: {
               <tr><td colSpan={3} className="table-empty">{t.noRows}</td></tr>}
           </tbody>
         </table>}
-        <Pager t={t} size={pageSize} offset={offset} available={baseline ? compare?.total_pairs ?? 0 : run.finished} change={setOffset} />
+        <Pager t={t} size={pageSize} offset={offset} available={baseline ? compare?.total_pairs ?? 0 : run.finished}
+          change={value => { selectIndex(null); setOffset(value); }} />
       </div>
-      {index !== null && <aside className="panel detail">
-        <div className="detail__heading"><h2>{t.detail}</h2>
-          <button className="icon-button" title={t.closeDetail} aria-label={t.closeDetail} onClick={() => selectIndex(null)}><X size={17} /></button></div>
-        <ErrorNotice error={detailError} t={t} />
-        {detail && <Detail candidate={detail.candidate} baseline={detail.baseline} t={t} />}
-      </aside>}
+      {index !== null && <Detail key={index} title={t.detail} close={() => selectIndex(null)} error={detailError}
+        candidate={detail?.candidate} baseline={detail?.baseline} t={t} />}
     </div>
   </section>;
 }
 
-export function Detail({ candidate, baseline, t }: { candidate: Result; baseline?: Result; t: Labels }) {
-  return <div className="evidence">
-    <section><h3>{t.prompt}</h3><pre>{candidate.prompt || t.none}</pre></section>
-    {candidate.expected && <section><h3>{t.expected}</h3><pre>{candidate.expected}</pre></section>}
-    <div className={baseline ? "evidence__pair" : undefined}>
-      {baseline && <Output response={baseline} label={t.baseline} t={t} />}
-      <Output response={candidate} label={baseline ? t.candidate : t.actual} t={t} />
+export function Detail({ title, close, error, candidate, baseline, t }: {
+  title: string; close: () => void; error?: unknown; candidate?: Result; baseline?: Result; t: Labels;
+}) {
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (panel.current && getComputedStyle(panel.current).position !== "sticky") {
+      panel.current.scrollIntoView({ block: "start" });
+    }
+  }, []);
+  return <aside ref={panel} className="panel detail" onKeyDown={event => { if (event.key === "Escape") close(); }}>
+    <div className="detail__heading"><h2>{title}{candidate && <small> · {candidate.sample_id ?? `#${candidate.index + 1}`}</small>}</h2>
+      <button className="icon-button" title={t.closeDetail} aria-label={t.closeDetail} onClick={close}><X size={17} /></button>
     </div>
-  </div>;
+    <ErrorNotice error={error} t={t} />
+    {!candidate && !error && <p className="note" role="status">{t.loading}</p>}
+    {candidate && <div className="evidence">
+      <section><h3>{t.prompt}</h3><pre>{candidate.prompt || t.none}</pre></section>
+      {candidate.expected && <section><h3>{t.expected}</h3><pre>{candidate.expected}</pre></section>}
+      <div className={baseline ? "evidence__pair" : undefined}>
+        {baseline && <Output response={baseline} label={t.baseline} t={t} />}
+        <Output response={candidate} label={baseline ? t.candidate : t.actual} t={t} />
+      </div>
+    </div>}
+  </aside>;
 }
 
 function Output({ response, label, t }: { response: Result; label: string; t: Labels }) {
@@ -177,8 +190,4 @@ function Output({ response, label, t }: { response: Result; label: string; t: La
     </dl>
     <ErrorNotice error={response.error} t={t} />
   </section>;
-}
-
-export function NoRun({ t }: { t: Labels }) {
-  return <Empty title={t.chooseRun} />;
 }

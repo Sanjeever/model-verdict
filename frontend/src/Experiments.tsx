@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Plus, ListChecks, ChartNoAxesCombined, History } from "lucide-react";
 import { type BenchmarkSpec, type Run, type Connection, type Dataset, type RunSpec } from "./bridge";
 import { Status } from "./components";
@@ -20,6 +20,11 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
   const [benchmark, setBenchmark] = useState<BenchmarkSpec>();
   const run = runs.find(value => value.id === selected) ?? runs[0];
   const blocked = runs.some(value => value.state === "running");
+  const heading = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    heading.current?.scrollIntoView({ block: "nearest" });
+  }, [run?.id, editing]);
 
   function started(value: Run) { setSelected(value.id); setEditing(false); refresh(); }
   function open(type: Workload, quality?: RunSpec, performance?: BenchmarkSpec) {
@@ -30,7 +35,7 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
   }
   const props = { connections, datasets, close: () => setEditing(false), started, blocked, t, showConnections, showDatasets };
   return <>
-    <div className="page-heading"><h1>{editing ? t.newRun : t.experiments}</h1>
+    <div className="page-heading" ref={heading}><h1>{editing ? t.newRun : t.experiments}</h1>
       {!editing && run && <button className="button button--primary" onClick={() => open(kind)}><Plus size={16} />{t.newRun}</button>}
       {!editing && !run && !connections.length && <button className="button button--primary" onClick={showConnections}>
         <Plus size={16} />{t.addConnection}</button>}
@@ -54,10 +59,13 @@ export function Experiments({ runs, connections, datasets, refresh, t, canLoad, 
         <h2>{t.oldRuns}</h2>
         <ul>
           {runs.map(value => <li key={value.id}>
-            <button aria-current={value.id === run.id} onClick={() => setSelected(value.id)}>
+            <button aria-current={value.id === run.id} onClick={() => setSelected(value.id)}
+              title={`${value.name} · ${value.connection.model} · ${new Date(value.started_at).toLocaleString()}`}>
               {value.kind === "benchmark" ? <ChartNoAxesCombined size={15} /> : <ListChecks size={15} />}
               <span><strong>{value.name}</strong><small>{value.connection.model}</small></span>
               <Status value={value.state} t={t} />
+              <time dateTime={value.started_at}>{new Date(value.started_at).toLocaleString(undefined,
+                { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</time>
             </button>
           </li>)}
         </ul>

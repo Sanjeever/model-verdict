@@ -9,6 +9,7 @@
 - Switch views from the top navigation and choose system, light or dark appearance directly in the title bar.
 - Start a quality evaluation or a performance benchmark from the empty workspace. Add missing resources without discarding a draft.
 - Save and test a connection in one step, see latency or errors beside the model, and drop JSONL or CSV files into Datasets.
+- Inspect results by clicking anywhere in a row. Run history now shows start times, and quality metrics distinguish correct answers from all scored answers.
 
 ### Fixed
 

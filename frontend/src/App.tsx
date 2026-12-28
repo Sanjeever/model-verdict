@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Boxes, Database, Layers, Minus, Monitor, Moon, Settings2, Square, Sun, X } from "lucide-react";
 import { Window } from "@wailsio/runtime";
 import { Desktop, Workbench, type Connection, type Dataset, type Run } from "./bridge";
@@ -43,6 +43,11 @@ function TitleBar({ t, preferences }: { t: Labels; preferences: ReturnType<typeo
 
 export function App() {
   const [view, setView] = useState<View>("experiments");
+  const scroll = useRef<HTMLDivElement>(null);
+  const positions = useRef<Partial<Record<View, number>>>({});
+  useLayoutEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = positions.current[view] ?? 0;
+  }, [view]);
   const [runs, setRuns] = useState<Run[]>([]);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [datasets, setDatasets] = useState<Dataset[]>([]);
@@ -100,7 +105,7 @@ export function App() {
         <Icon size={16} /><span>{t[id]}</span>
       </button>)}
     </nav>
-    <div className="layout">
+    <div className="layout" ref={scroll} onScroll={event => { positions.current[view] = event.currentTarget.scrollTop; }}>
       <main className="workspace">
         <ErrorNotice error={error} t={t} />
         {!loaded && <p className="note" role="status">{t.loading}</p>}

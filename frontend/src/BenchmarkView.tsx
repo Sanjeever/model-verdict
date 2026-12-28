@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Copy, Square, X } from "lucide-react";
+import { Copy, Square } from "lucide-react";
 import { Workbench, type BenchmarkSpec, type Result, type Run, type Stage } from "./bridge";
 import { ErrorNotice, ExportButton, Metric, Pager, Status, millis } from "./components";
 import { Detail } from "./RunView";
@@ -98,9 +98,12 @@ export function BenchmarkView({ run, history, duplicate, refresh, t }: {
       <Metric label={t.errors}>{run.errors}</Metric>
       <Metric label={t.warmupFailures}>{warmupFailures}</Metric>
     </div>
-    <div className="run-toolbar"><label>{t.baseline}<select value={baselineID} onChange={event => setBaseline(event.target.value)}>
-      <option value="">{t.select}</option>{otherRuns.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}
-    </select></label></div>
+    <div className="run-toolbar"><h3>{t.levels}</h3>
+      {otherRuns.length > 0 && <label>{t.baseline}<select value={baselineID} onChange={event => setBaseline(event.target.value)}>
+        <option value="">{t.select}</option>{otherRuns.map(value => <option key={value.id} value={value.id}>
+          {value.name} · {value.connection.model} · {new Date(value.started_at).toLocaleString()}</option>)}
+      </select></label>}
+    </div>
     {stages.length > 0 && <>
       <div className="chart-grid">
         <section className="panel chart-panel"><h3>{t.p95}</h3><Suspense fallback={<p className="subtle">{t.loading}</p>}>
@@ -116,7 +119,7 @@ export function BenchmarkView({ run, history, duplicate, refresh, t }: {
             choose={() => { setLevel(value.level); if (shownLevel !== value.level) setRows([]); setOffset(0); setIndex(undefined); setDetail(null); }} t={t} />)}</tbody>
         </table>
       </section>
-      <h2>{t.requestDetails} · {shownLevel}</h2>
+      <div className="run-toolbar"><h3>{t.requestDetails}</h3><span className="subtle">{t.parallel} · {shownLevel}</span></div>
       <ErrorNotice error={error} t={t} />
       <div className={`result-layout${detail ? " result-layout--detail" : ""}`}>
         <div className="panel table-wrap">
@@ -126,11 +129,11 @@ export function BenchmarkView({ run, history, duplicate, refresh, t }: {
               <td><Status value={row.outcome} t={t} /></td><td className="mono">{millis(row.latency_ms, t)}</td><td className="mono">{millis(row.first_text_ms, t)}</td>
             </tr>)}</tbody>
           </table>
-          <Pager t={t} size={size} offset={offset} available={stage?.finished ?? 0} change={setOffset} />
+          <Pager t={t} size={size} offset={offset} available={stage?.finished ?? 0}
+            change={value => { setDetail(null); setIndex(undefined); setOffset(value); }} />
         </div>
-        {detail && <aside className="panel detail"><div className="detail__heading">
-          <h2>{t.requestDetails}</h2><button className="icon-button" aria-label={t.closeDetail} onClick={() => { setDetail(null); setIndex(undefined); }}><X size={17} /></button>
-        </div><Detail candidate={detail} t={t} /></aside>}
+        {detail && <Detail key={detail.index} title={t.requestDetails} close={() => { setDetail(null); setIndex(undefined); }}
+          candidate={detail} t={t} />}
       </div>
     </>}
   </section>;

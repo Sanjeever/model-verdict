@@ -30,6 +30,8 @@ type Connection struct {
 type Options struct {
 	// Stream selects SSE instead of a normal JSON response.
 	Stream bool
+	// IncludeUsage requests the optional final SSE usage event.
+	IncludeUsage bool
 	// MaxTokens caps generated completion tokens.
 	MaxTokens int
 	// Temperature controls sampling when supplied.
@@ -143,7 +145,7 @@ func (c *Client) Complete(ctx context.Context, conn Connection, prompt string, o
 		Model: conn.Model, Messages: []wireMessage{{Role: "user", Content: prompt}},
 		MaxTokens: opts.MaxTokens, Temperature: opts.Temperature, Stream: opts.Stream,
 	}
-	if opts.Stream {
+	if opts.Stream && opts.IncludeUsage {
 		body.StreamOpts = map[string]bool{"include_usage": true}
 	}
 	payload, err := json.Marshal(body)

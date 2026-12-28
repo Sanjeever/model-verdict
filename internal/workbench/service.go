@@ -310,7 +310,7 @@ func (s *Service) runEvaluation(ctx context.Context, run Run, conn chat.Connecti
 		}
 		return result
 	})
-	return s.record(run, results)
+	return s.record(&run, results, nil)
 }
 
 func measure(ctx context.Context, total, parallel int, request func(context.Context, int) Result) <-chan Result {
@@ -346,7 +346,7 @@ func measure(ctx context.Context, total, parallel int, request func(context.Cont
 	return results
 }
 
-func (s *Service) record(run Run, results <-chan Result) error {
+func (s *Service) record(run *Run, results <-chan Result, observe func(Result)) error {
 	var saveErr error
 	for first := range results {
 		if saveErr != nil {
@@ -367,6 +367,9 @@ func (s *Service) record(run Run, results <-chan Result) error {
 			}
 		}
 		for _, result := range batch {
+			if observe != nil {
+				observe(result)
+			}
 			run.Finished++
 			switch result.Outcome {
 			case "correct":
@@ -378,7 +381,7 @@ func (s *Service) record(run Run, results <-chan Result) error {
 				run.Errors++
 			}
 		}
-		saveErr = saveBatch(s.db, run, batch)
+		saveErr = saveBatch(s.db, *run, batch)
 		if saveErr != nil {
 			s.mu.Lock()
 			if s.cancel != nil {

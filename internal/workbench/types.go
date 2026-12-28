@@ -78,6 +78,10 @@ type Run struct {
 	Dataset *Dataset `json:"dataset,omitempty"`
 	// Evaluation is the frozen evaluation configuration.
 	Evaluation *RunSpec `json:"evaluation,omitempty"`
+	// Benchmark is the frozen performance workload.
+	Benchmark *BenchmarkSpec `json:"benchmark,omitempty"`
+	// Stages holds completed or interrupted benchmark stages.
+	Stages []Stage `json:"stages,omitempty"`
 	// ProtocolVersion identifies the sampling, prompts, and scorer semantics.
 	ProtocolVersion string `json:"protocol_version"`
 	// Planned is the number of measured work items.
@@ -101,6 +105,10 @@ type Run struct {
 type Result struct {
 	// Index is the stable work item position within the run.
 	Index int `json:"index"`
+	// Stage is the benchmark concurrency level for this result.
+	Stage int `json:"stage,omitempty"`
+	// StageElapsedMS is elapsed time within the measured stage.
+	StageElapsedMS float64 `json:"stage_elapsed_ms,omitempty"`
 	// SampleID pairs results from the same sample across evaluation runs.
 	SampleID string `json:"sample_id,omitempty"`
 	// Subset is the sample's dataset group.

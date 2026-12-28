@@ -88,7 +88,7 @@ type Run struct {
 	Planned int `json:"planned"`
 	// Finished is the number of measured work items with persisted results.
 	Finished int `json:"finished"`
-	// Scored is the number of evaluation samples with computable scores.
+	// Scored is the number of evaluation samples counted in accuracy.
 	Scored int `json:"scored"`
 	// Correct is the number of samples with a passing score.
 	Correct int `json:"correct"`

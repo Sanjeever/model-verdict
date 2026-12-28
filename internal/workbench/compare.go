@@ -24,9 +24,9 @@ func (s *Service) Compare(baselineID, candidateID string, changedOnly bool, offs
 		WHERE b.run_id=? AND c.run_id=?`
 	args := []any{baselineID, candidateID}
 	row := s.db.QueryRow(`SELECT COUNT(*),
-		COUNT(CASE WHEN b.outcome IN ('correct','incorrect') AND c.outcome IN ('correct','incorrect') THEN 1 END),
-		COUNT(CASE WHEN b.outcome='correct' AND c.outcome='incorrect' THEN 1 END),
-		COUNT(CASE WHEN b.outcome='incorrect' AND c.outcome='correct' THEN 1 END)`+paired, args...)
+		COUNT(CASE WHEN b.outcome IN ('correct','incorrect','invalid_answer') AND c.outcome IN ('correct','incorrect','invalid_answer') THEN 1 END),
+		COUNT(CASE WHEN b.outcome='correct' AND c.outcome IN ('incorrect','invalid_answer') THEN 1 END),
+		COUNT(CASE WHEN b.outcome IN ('incorrect','invalid_answer') AND c.outcome='correct' THEN 1 END)`+paired, args...)
 	if err := row.Scan(&compare.TotalPairs, &compare.Comparable, &compare.Regressions, &compare.Improvements); err != nil {
 		return Comparison{}, storeError(err)
 	}

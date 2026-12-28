@@ -22,6 +22,8 @@ Run the executable in `bin/`. On Windows, `pnpm build:windows` produces the GUI 
 2. Import a JSONL or CSV dataset, or download the [GSM8K test split from OpenAI](https://github.com/openai/grade-school-math). The GSM8K preset uses Model Verdict's own zero-shot prompt and numeric scoring protocol.
 3. Start a quality experiment. The default cap is five records per subset. Select a compatible baseline in the result view to inspect changed samples.
 
+Accuracy counts unparseable answers as incorrect and reports them separately. Transport failures remain outside the accuracy denominator and reduce the number of scored samples.
+
 Local JSONL records use `input` and `expected`. Optional fields are `id`, `subset`, `scorer`, and `choices`. The scoring rules are `exact`, `numeric`, and `choice`. Numeric answers can be returned on their own or after a final `####` marker. Choice answers reference ordered options using letters A–Z. CSV accepts `question` and `answer` as aliases and uses columns A, B, and so on for options.
 
 ```jsonl

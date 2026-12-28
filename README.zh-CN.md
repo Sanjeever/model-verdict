@@ -22,6 +22,8 @@ pnpm verify
 2. 导入 JSONL 或 CSV，或下载 [OpenAI 发布的 GSM8K 测试集](https://github.com/openai/grade-school-math)。GSM8K 预设使用本项目的零样本提示词与数字评分协议。
 3. 创建质量实验，默认每个子集抽取前 5 条。运行后可在结果页选择口径一致的基线，检查发生变化的样本。
 
+无法解析的回答计为错误，并单独显示。接口请求失败会减少已评分样本数。
+
 本地 JSONL 必须提供 `input` 和 `expected`，还可以提供 `id`、`subset`、`scorer` 和 `choices`。评分规则支持 `exact`、`numeric` 和 `choice`。数字答案可以单独返回，也可放在末尾的 `####` 标记后。选择题使用 A–Z 表示按顺序排列的选项。CSV 支持 `question` 和 `answer` 作为字段别名，选项使用 A、B 等列。
 
 ```jsonl

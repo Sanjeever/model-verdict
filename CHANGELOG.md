@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Count unparseable model answers in the accuracy denominator and regression comparisons.
+
 ### Added
 
 - Desktop workspace with English and Simplified Chinese and system, light, and dark appearance modes.

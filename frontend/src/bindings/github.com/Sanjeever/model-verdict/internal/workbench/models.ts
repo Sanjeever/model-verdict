@@ -330,7 +330,7 @@ export interface Run {
     "finished": number;
 
     /**
-     * Scored is the number of evaluation samples with computable scores.
+     * Scored is the number of evaluation samples counted in accuracy.
      */
     "scored": number;
 

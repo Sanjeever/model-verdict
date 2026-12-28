@@ -2,9 +2,11 @@ package workbench
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -29,6 +31,12 @@ func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 		if request.Messages[0].Content == "Say green" {
 			answer = "Green"
 		}
+		if strings.HasPrefix(request.Messages[0].Content, "Pick two") {
+			answer = "B"
+			if request.Model == "candidate" {
+				answer = "maybe"
+			}
+		}
 		if err := json.NewEncoder(w).Encode(map[string]any{
 			"model": request.Model, "choices": []any{map[string]any{
 				"message": map[string]string{"content": answer}, "finish_reason": "stop",
@@ -49,7 +57,8 @@ func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 		}
 	}()
 	const inputs = `{"id":"arithmetic","input":"2+2","expected":"4","scorer":"numeric","subset":"math"}
-{"id":"green","input":"Say green","expected":"green","subset":"words"}`
+{"id":"green","input":"Say green","expected":"green","subset":"words"}
+{"id":"choice","input":"Pick two","expected":"B","choices":["one","two"],"subset":"multiple_choice"}`
 	dataset, err := service.ImportDataset("Fixture", "test.jsonl", inputs)
 	if err != nil {
 		t.Fatal(err)
@@ -69,11 +78,11 @@ func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 		return waitRun(t, service, job.ID)
 	}
 	baseline, candidate := run("baseline"), run("candidate")
-	if baseline.Correct != 2 || candidate.Correct != 1 {
+	if baseline.Correct != 3 || candidate.Correct != 1 || candidate.Scored != 3 || candidate.Errors != 1 {
 		t.Fatalf("unexpected run totals: %d, %d", baseline.Correct, candidate.Correct)
 	}
 	compare, err := service.Compare(baseline.ID, candidate.ID, true, 0, 10)
-	if err != nil || compare.Comparable != 2 || compare.Regressions != 1 || len(compare.Pairs) != 1 || compare.Pairs[0].SampleID != "arithmetic" {
+	if err != nil || compare.Comparable != 3 || compare.Regressions != 2 || len(compare.Pairs) != 2 || compare.Pairs[0].SampleID != "arithmetic" {
 		t.Fatalf("unexpected comparison: %+v, %v", compare, err)
 	}
 	service.ServiceShutdown()
@@ -86,6 +95,55 @@ func TestEvaluationPersistsAndComparesSameSamples(t *testing.T) {
 	result, err := reopened.Result(candidate.ID, 0)
 	if err != nil || result.Output != "8" || result.Outcome != "incorrect" || result.Expected != "4" {
 		t.Fatalf("unexpected restored result: %+v, %v", result, err)
+	}
+}
+
+func TestCancellationReleasesRunSlot(t *testing.T) {
+	started := make(chan struct{}, 2)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, err := io.Copy(io.Discard, r.Body); err != nil {
+			t.Error(err)
+			return
+		}
+		started <- struct{}{}
+		select {
+		case <-r.Context().Done():
+		case <-time.After(5 * time.Second):
+			t.Error("in-flight HTTP request was not cancelled")
+			w.WriteHeader(http.StatusGatewayTimeout)
+		}
+	}))
+	defer server.Close()
+	service, err := New(filepath.Join(t.TempDir(), "cancel.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer service.ServiceShutdown()
+	connection, err := service.SaveConnection("test", server.URL, "test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dataset, err := service.ImportDataset("Fixture", "test.jsonl", `{"input":"x","expected":"y"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := RunSpec{Name: "Cancel", ConnectionID: connection.ID, DatasetID: dataset.ID, Parallel: 1, MaxTokens: 5}
+	for range 2 {
+		run, err := service.StartEvaluation(spec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case <-started:
+		case <-time.After(3 * time.Second):
+			t.Fatal("request did not start")
+		}
+		if err := service.Cancel(run.ID); err != nil {
+			t.Fatal(err)
+		}
+		if got := waitRun(t, service, run.ID); got.State != "cancelled" {
+			t.Fatalf("unexpected final state: %s", got.State)
+		}
 	}
 }
 

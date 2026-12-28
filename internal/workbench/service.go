@@ -272,9 +272,12 @@ func (s *Service) launch(run Run, execute func(context.Context, Run) error) (Run
 	s.activeID, s.cancel = run.ID, cancel
 	s.workers.Add(1)
 	go func() {
-		defer s.release()
+		defer s.workers.Done()
 		defer cancel()
 		err := execute(ctx, run)
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		defer func() { s.activeID, s.cancel = "", nil }()
 		saved, readErr := s.Run(run.ID)
 		if readErr != nil {
 			log.Print("could not read run state at completion: ", readErr)
@@ -321,7 +324,12 @@ func (s *Service) runEvaluation(ctx context.Context, run Run, conn chat.Connecti
 }
 
 func measure(ctx context.Context, total, parallel int, request func(context.Context, int) Result) <-chan Result {
+	parallel = min(parallel, total)
 	results := make(chan Result, parallel)
+	if total == 0 {
+		close(results)
+		return results
+	}
 	jobs := make(chan int)
 	var workers sync.WaitGroup
 	workers.Add(parallel)
@@ -384,7 +392,10 @@ func (s *Service) record(run *Run, results <-chan Result, observe func(Result)) 
 				run.Scored++
 			case "incorrect":
 				run.Scored++
-			case "failed", "invalid_answer", "cancelled":
+			case "invalid_answer":
+				run.Scored++
+				run.Errors++
+			case "failed", "cancelled":
 				run.Errors++
 			}
 		}

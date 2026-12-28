@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChartNoAxesCombined, Database, FlaskConical, Minus, Plug, Settings, Square, X } from "lucide-react";
 import { Window } from "@wailsio/runtime";
-import { Workbench, type Connection, type Dataset, type Run } from "./bridge";
+import { Desktop, Workbench, type Connection, type Dataset, type Run } from "./bridge";
 import { ErrorNotice } from "./components";
 import { Experiments } from "./Experiments";
 import { Connections, Datasets } from "./Library";
@@ -42,6 +42,10 @@ export function App() {
   const preferences = usePreferences();
   const t = labels(preferences.locale);
   const refresh = () => update(value => value + 1);
+
+  useEffect(() => {
+    if (isDesktop) void Desktop.SetLocale(preferences.locale).catch(setError);
+  }, [preferences.locale]);
 
   useEffect(() => {
     if (!isDesktop) return;

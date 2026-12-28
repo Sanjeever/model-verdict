@@ -242,6 +242,13 @@ func (s *Service) StartEvaluation(spec RunSpec) (Run, error) {
 	})
 }
 
+// HasActiveRun reports whether work should continue after hiding the desktop window.
+func (s *Service) HasActiveRun() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.activeID != "" && s.activeID != "probe"
+}
+
 func (s *Service) Cancel(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

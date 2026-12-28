@@ -8,5 +8,6 @@
 
 - Desktop workspace with English and Simplified Chinese and system, light, and dark appearance modes.
 - OpenAI-compatible model connections with operating system credential storage and on-demand connection probes.
+- Tray access keeps active work running when the window is hidden, and native JSON export saves summary metrics without raw responses or credentials.
 - Closed-loop streaming benchmarks with warm-up, latency and throughput curves, and request inspection.
 - Local JSONL and CSV datasets, a versioned GSM8K test preset, and text evaluation with sample-level baseline comparisons.

@@ -14,7 +14,7 @@ pnpm build
 pnpm verify
 ```
 
-Run the executable in `bin/`. Use `pnpm dev` to preview the frontend in a browser. The native bridge is available in the desktop build. Set `MODEL_VERDICT_DATA_DIR` to give an instance a different workspace directory.
+Run the executable in `bin/`. On Windows, `pnpm build:windows` produces the GUI executable without a console window. Use `pnpm dev` to preview the frontend in a browser. The native bridge is available in the desktop build. Set `MODEL_VERDICT_DATA_DIR` to give an instance a different workspace directory.
 
 ## Run an evaluation
 
@@ -35,6 +35,8 @@ A model receives the effective input prompt. References are used locally for sco
 Create a performance experiment, select a fixed prompt or dataset replay, and enter increasing concurrency levels. Each level has a separate warm-up and measurement budget. Choose a level in the report to inspect its requests, or select a compatible baseline to overlay its curves.
 
 Latency percentiles use successful requests. First text is the first visible content delta in the SSE response. Output tokens per second is available when the endpoint reports usage for all successful requests in a stage.
+
+Closing the window during an active run hides it to the system tray. Reopen the window from the tray and use **Export summary** to save metrics and workload settings. The summary excludes raw prompts, responses, endpoint addresses, and credentials.
 
 ## Update desktop bindings
 

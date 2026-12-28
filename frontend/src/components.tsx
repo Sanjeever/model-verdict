@@ -1,10 +1,31 @@
-import type { ReactNode } from "react";
-import { AlertCircle } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { AlertCircle, Download } from "lucide-react";
+import { Desktop } from "./bridge";
 import { message, status, type Labels } from "./i18n";
 
 export function ErrorNotice({ error, t }: { error: unknown; t: Labels }) {
   if (error === null || error === undefined) return null;
   return <div className="error" role="alert"><AlertCircle size={16} /><span>{message(error, t)}</span></div>;
+}
+
+export function ExportButton({ id, t }: { id: string; t: Labels }) {
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      await Desktop.ExportSummary(id, t.export);
+    } catch (error) {
+      setError(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <div className="export-action">
+    <button className="button" disabled={busy} onClick={() => void save()}><Download size={14} />{t.export}</button>
+    <ErrorNotice error={error} t={t} />
+  </div>;
 }
 
 export function Status({ value, t }: { value: string; t: Labels }) {

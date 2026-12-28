@@ -25,6 +25,13 @@ export function Datasets(): $CancellablePromise<$models.Dataset[] | null> {
     return $Call.ByID(3890985077);
 }
 
+/**
+ * HasActiveRun reports whether work should continue after hiding the desktop window.
+ */
+export function HasActiveRun(): $CancellablePromise<boolean> {
+    return $Call.ByID(2227184543);
+}
+
 export function ImportDataset(name: string, source: string, data: string): $CancellablePromise<$models.Dataset> {
     return $Call.ByID(1945906159, name, source, data);
 }

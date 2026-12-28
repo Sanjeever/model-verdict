@@ -79,6 +79,7 @@ select, input, textarea { background: var(--surface); color: var(--text); border
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
+.export-action .error { margin: 6px 0 0; }
 .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .button, .icon-button { border: 1px solid var(--line); border-radius: 7px; background: var(--surface); min-height: 34px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
 .icon-button { padding: 0 7px; background: transparent; }

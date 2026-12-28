@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "pnpm --dir frontend dev",
     "build": "pnpm --dir frontend build && go build -trimpath -o bin/ .",
+    "build:windows": "pnpm --dir frontend build && go build -trimpath -ldflags=-H=windowsgui -o bin/model-verdict.exe .",
     "verify": "pnpm --dir frontend build && go test ./...",
     "desktop": "pnpm build && ./bin/model-verdict"
   }

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Copy, Square, X } from "lucide-react";
 import { Workbench, type BenchmarkSpec, type Result, type Run, type Stage } from "./bridge";
-import { ErrorNotice, Metric, Pager, Status, millis } from "./components";
+import { ErrorNotice, ExportButton, Metric, Pager, Status, millis } from "./components";
 import { Detail } from "./RunView";
 import type { Labels } from "./i18n";
 
@@ -84,6 +84,7 @@ export function BenchmarkView({ run, history, duplicate, refresh, t }: {
       <div><h2>{run.name}</h2><p className="subtle">{run.connection.name} · {run.connection.model} · {run.dataset?.name ?? t.fixedPrompt}</p></div>
       <div className="actions">
         <Status value={run.state} t={t} />
+        {run.state !== "running" && <ExportButton id={run.id} t={t} />}
         {run.state === "running" ?
           <button className="button" disabled={cancelling} onClick={() => void cancel()}><Square size={13} />{t.cancelRun}</button> :
           run.benchmark && <button className="button" onClick={() => run.benchmark && duplicate(run.benchmark)}><Copy size={14} />{t.restoreConfig}</button>}

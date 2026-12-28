@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Square, X } from "lucide-react";
 import { Workbench, type Comparison, type Result, type Run, type RunSpec } from "./bridge";
-import { Empty, ErrorNotice, Metric, Pager, Status, millis } from "./components";
+import { Empty, ErrorNotice, ExportButton, Metric, Pager, Status, millis } from "./components";
 import type { Labels } from "./i18n";
 
 const pageSize = 30;
@@ -86,6 +86,7 @@ export function RunView({ run, history, duplicate, refresh, t }: {
       <div><h2>{run.name}</h2><p className="subtle">{run.connection.name} · {run.connection.model} · {run.dataset?.name}</p></div>
       <div className="actions">
         <Status value={run.state} t={t} />
+        {run.state !== "running" && <ExportButton id={run.id} t={t} />}
         {run.state === "running" ?
           <button className="button" onClick={() => void cancel()} disabled={cancelling}><Square size={13} />{t.cancelRun}</button> :
           run.evaluation && <button className="button" onClick={() => run.evaluation && duplicate(run.evaluation)}><Copy size={14} />{t.restoreConfig}</button>}

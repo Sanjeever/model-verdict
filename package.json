@@ -1,0 +1,11 @@
+{
+  "name": "model-verdict",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --dir frontend dev",
+    "build": "pnpm --dir frontend build && go build -trimpath -o bin/ .",
+    "verify": "pnpm --dir frontend build && go test ./...",
+    "desktop": "pnpm build && ./bin/model-verdict"
+  }
+}

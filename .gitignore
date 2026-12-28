@@ -1,0 +1,9 @@
+/.tmp/
+/bin/
+frontend/dist/
+node_modules/
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
